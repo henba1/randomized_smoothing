@@ -220,3 +220,7 @@ multirun.yaml
 *_submitted.pkl
 *_submission.sh
 .submission_file_*.sh
+
+# Experiment run artifacts (attack outputs, certification run dirs)
+attack_analysis/
+pgd_eot_attack_*/

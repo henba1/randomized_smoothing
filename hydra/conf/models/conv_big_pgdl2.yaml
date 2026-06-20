@@ -1,0 +1,4 @@
+# @package _global_
+
+classifier_type: pytorch
+classifier_name: conv_big_pgdl2

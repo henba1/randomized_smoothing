@@ -1,0 +1,48 @@
+# @package _global_
+
+defaults:
+  - override /hydra/launcher: submitit_slurm_imagenet
+  - _self_
+
+data_dir: ${oc.env:PRJS}/datasets/ImageNet/train
+
+output_path: ${oc.env:PRJS}/models/ImageNet/SiT/LoRA/sit_lora_multisigma_r32_beit_feat.pt
+
+sit_model_name: SiT-XL/2
+sit_checkpoint_path: ${oc.env:PRJS}/models/ImageNet/SiT/SiT-XL-2-256x256.pt
+sit_vae_id: stabilityai/sd-vae-ft-mse
+resume_lora_path: null
+
+image_size: 256
+batch_size: 16
+num_workers: 8
+lr: 1e-4
+weight_decay: 0.0
+max_steps: 10000
+log_every: 50
+save_every: 1000
+augment: true
+
+sigma: 0.25
+sigmas: [0.125, 0.25, 0.5, 1.0]
+loss_weighting: none
+diffusion_steps: 1000
+noise_schedule: linear
+tau_k: 1.0
+amp_dtype: bf16
+
+lora_r: 32
+lora_alpha: 64.0
+lora_dropout: 0.0
+lora_targets: [qkv, proj, fc1, fc2]
+
+lr_schedule: cosine_warmup
+warmup_steps: 1000
+resume_lr_mult: 0.25
+resume_optimizer: false
+
+grad_clip_norm: 1.0
+
+feature_loss_weight: 0.035
+feature_loss_every: 1
+feature_model: timm:beit_large_patch16_512

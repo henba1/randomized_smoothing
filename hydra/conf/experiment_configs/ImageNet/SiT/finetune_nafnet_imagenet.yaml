@@ -1,0 +1,50 @@
+# @package _global_
+
+defaults:
+  - override /hydra/launcher: submitit_slurm_imagenet
+  - _self_
+
+data_dir: ${oc.env:PRJS}/datasets/ImageNet/train
+output_path: ${oc.env:PRJS}/models/ImageNet/NAFNet/nafnet_sigma0p25.pt
+
+image_size: 256
+batch_size: 32
+num_workers: 16
+
+lr: 2e-4
+weight_decay: 0.0
+max_steps: 30000
+log_every: 50
+save_every: 1000
+
+lr_schedule: cosine_warmup
+warmup_steps: 1000
+
+sigma: 0.25
+sigmas: []
+diffusion_steps: 1000
+noise_schedule: linear
+amp_dtype: bf16
+
+width: 64
+enc_blocks: [2, 2, 4, 8]
+middle_blocks: 8
+dec_blocks: [2, 2, 2, 2]
+expand: 2
+ff_expand: 2
+time_dim: 256
+dropout: 0.0
+
+loss_weighting: none
+grad_clip_norm: 1.0
+
+recon_loss: charbonnier
+l1_weight: 0.5
+charbonnier_eps: 1e-3
+
+ema_decay: 0.999
+save_ema: true
+
+aux_loss_weight: 0.0
+aux_loss_every: 4
+aux_feature_model: timm:beit_large_patch16_512

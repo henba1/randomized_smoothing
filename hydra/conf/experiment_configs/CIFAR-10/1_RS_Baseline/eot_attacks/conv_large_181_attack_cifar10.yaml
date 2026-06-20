@@ -24,7 +24,7 @@ dataset_name: "CIFAR-10"
 classifier_type: "pytorch"
 classifier_name: "cifar10_convlarge"
 pytorch_normalization: "sdpcrown"
-experiment_tag: "pgd_eot_attack_cifar10"
+experiment_tag: "smoothadv_32samples_attack_cifar10"
 
 attack:
   targeted: false
@@ -56,7 +56,7 @@ attack:
   #load certify run
   certify_run:
     enabled: true
-    path: /gpfs/work2/0/prjs1681/runs/results/CIFAR-10/sdp_compar_conv_large_certify_certification_cifar_10_cifar10_convlarge_20260119_113631_228854
+    path:  /gpfs/work2/0/prjs1681/runs/results/CIFAR-10/recovered_results/sdp_compar_conv_large_certify_certification_cifar_10_cifar10_convlarge_20260119_113631_228854 
     sigma_tol: 1e-6
 
 

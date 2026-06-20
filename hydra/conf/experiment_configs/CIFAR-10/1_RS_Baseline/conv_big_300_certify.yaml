@@ -1,0 +1,19 @@
+# @package _global_
+# CIFAR-10 certification on first 300 samples with conv_big model
+# Use: python certify_hydra.py --config-name experiment_configs/CIFAR-10/RS_Baseline/conv_big_300_certify
+
+defaults:
+  - /base/defaults@_global_
+  - /models/conv_big@_global_
+  - override /hydra/launcher: submitit_slurm_cifar10
+  - _self_
+
+mode: certify
+use_first_n: 300
+random_seed: 5432
+sample_size: 10000
+sigma: 0.5
+N0: 100
+N: 100000
+alpha: 0.001
+experiment_tag: "rs_baseline_conv_big_300_certify"

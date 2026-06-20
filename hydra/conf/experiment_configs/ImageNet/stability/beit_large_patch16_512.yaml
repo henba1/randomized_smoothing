@@ -1,0 +1,20 @@
+# @package _global_
+
+defaults:
+  - /base/defaults_imagenet@_global_
+  - /models/beit_large_patch16_512@_global_
+  - override /hydra/launcher: submitit_slurm_imagenet
+  - override /hydra/sweeper: basic
+  - _self_
+
+experiment_tag: "r_uncert_band_imagenet_0.5"
+
+random_seed: 49
+sample_size: 1000
+sigma: 0.5
+return_details: true
+
+hydra:
+  sweeper:
+    params:
+      ++certify_seed: 44,45,46,47,48,49,50,51,52,53

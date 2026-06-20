@@ -1,0 +1,21 @@
+# @package _global_
+
+defaults:
+  - /base/defaults@_global_
+  - /models/conv_big@_global_
+  - override /hydra/launcher: submitit_slurm
+  - override /hydra/sweeper: basic
+  - _self_
+
+experiment_tag: "r_uncert_band_1_conv_big"
+
+random_seed: 22
+sample_size: 1000
+sigma: 1.0
+return_details: true
+
+hydra:
+  sweeper:
+    params:
+      ++certify_seed: 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+

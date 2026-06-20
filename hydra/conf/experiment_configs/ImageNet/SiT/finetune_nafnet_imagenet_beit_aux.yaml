@@ -1,0 +1,11 @@
+# @package _global_
+
+defaults:
+  - experiment_configs/ImageNet/SiT/finetune_nafnet_imagenet@_global_
+  - _self_
+
+output_path: ${oc.env:PRJS}/models/ImageNet/NAFNet/nafnet_sigma0p25_beit_aux.pt
+
+aux_loss_weight: 0.01
+aux_loss_every: 4
+aux_feature_model: timm:beit_large_patch16_512

@@ -1,0 +1,25 @@
+# @package _global_
+# CIFAR-10 certify mode on first 300 samples with conv_big_pgdl2 model
+# Use: python certify_hydra.py --config-name experiment_configs/CIFAR-10/3_compar/conv_big_pgdl2
+
+defaults:
+  - /base/defaults@_global_
+  - /models/conv_big_pgdl2@_global_
+  - override /hydra/launcher: submitit_slurm
+  - override /hydra/sweeper: basic
+  - _self_
+
+pytorch_normalization: sdpcrown
+
+mode: certify
+
+random_seed: 5432
+sample_size: 300
+
+experiment_tag: "3_compar"
+
+#sweep over sigma 
+hydra:
+  sweeper:
+    params:
+      ++sigma: 0.25,0.5,1.0

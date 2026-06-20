@@ -17,7 +17,7 @@ mode: certify
 sigma: 0.25
 N0: 100
 N: 100000
-batch_size: 1000
+batch_size: 400
 alpha: 0.001
 sample_correct_predictions: true
 

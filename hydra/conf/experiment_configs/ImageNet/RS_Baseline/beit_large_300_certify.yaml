@@ -1,0 +1,19 @@
+# @package _global_
+# ImageNet certification on first 300 samples with beit_large model
+# Use: python certify_hydra.py --config-name experiment_configs/ImageNet/RS_Baseline/beit_large_300_certify
+
+defaults:
+  - /base/defaults_imagenet@_global_
+  - /models/beit_large_patch16_512@_global_
+  - override /hydra/launcher: submitit_slurm_imagenet
+  - override /hydra/sweeper: basic
+  - _self_
+
+mode: certify
+use_first_n: 300
+experiment_tag: "rs_baseline_beit_large_300_certify"
+
+hydra:
+  sweeper:
+    params:
+      ++sigma: 0.25,0.5,1.0

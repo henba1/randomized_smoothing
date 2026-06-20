@@ -79,7 +79,7 @@ def main(cfg: DictConfig) -> None:
     random_start = bool(attack_cfg.get("random_start", True))
     norm = str(attack_cfg.get("norm", "l2"))
     attack_num_iter = int(attack_cfg.get("num_iter", 100))
-    attack_eot_samples = int(attack_cfg.get("eot_samples", 20))
+    attack_eot_samples = int(attack_cfg.get("eot_samples", 32)) #salman et al. use 32
 
     if classifier_type == "onnx":
         raise ValueError("PGD-EOT requires gradients; ONNX classifier is not differentiable in this setup.")
@@ -140,7 +140,7 @@ def main(cfg: DictConfig) -> None:
     search_eval_alpha = float(search_cfg.get("eval_alpha", eval_alpha))
     search_eval_batch_size = int(search_cfg.get("eval_batch_size", eval_batch_size))
     search_num_iter = int(search_cfg.get("num_iter", min(attack_num_iter, 40)))
-    search_eot_samples = int(search_cfg.get("eot_samples", min(attack_eot_samples, 10)))
+    search_eot_samples = int(search_cfg.get("eot_samples", min(attack_eot_samples, 32)))
     search_restarts = int(search_cfg.get("restarts", 2))
 
     certify_run_cfg = attack_cfg.get("certify_run", {})

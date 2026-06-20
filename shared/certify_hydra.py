@@ -9,6 +9,7 @@ from ada_verona import (
     get_balanced_sample,
     get_dataset_config,
     get_dataset_dir,
+    get_first_n,
     get_models_dir,
     get_results_dir,
     get_sample,
@@ -57,6 +58,7 @@ def main(cfg: DictConfig):
     pytorch_normalization = cfg.get("pytorch_normalization", "none")
     certify_seed = cfg.get("certify_seed", 0)
     return_details = cfg.get("return_details", False)
+    use_first_n = cfg.get("use_first_n", None)
     
     # Debug: Print resolved config values
     print(f"DEBUG: Resolved classifier_type = {repr(classifier_type)} (type: {type(classifier_type)})")
@@ -141,6 +143,7 @@ def main(cfg: DictConfig):
         "mode": mode,
         "certify_seed": certify_seed,
         "return_details": return_details,
+        "use_first_n": use_first_n,
     })
 
     tracker.log_metric("experiment_start_time", start_time)
@@ -165,16 +168,26 @@ def main(cfg: DictConfig):
         pytorch_normalization=pytorch_normalization,
     )
 
-    sample_func = get_balanced_sample if sample_stratified else get_sample
-    dataset, original_indices = sample_func(
-        dataset_name=dataset_name,
-        train_bool=(split == "train"),
-        dataset_size=sample_size,
-        dataset_dir=DATASET_DIR,
-        seed=random_seed,
-        image_size=None,
-        flatten=False,
-    )
+    if use_first_n is not None:
+        dataset, original_indices = get_first_n(
+            dataset_name=dataset_name,
+            train_bool=(split == "train"),
+            n=use_first_n,
+            dataset_dir=DATASET_DIR,
+            image_size=None,
+            flatten=False,
+        )
+    else:
+        sample_func = get_balanced_sample if sample_stratified else get_sample
+        dataset, original_indices = sample_func(
+            dataset_name=dataset_name,
+            train_bool=(split == "train"),
+            dataset_size=sample_size,
+            dataset_dir=DATASET_DIR,
+            seed=random_seed,
+            image_size=None,
+            flatten=False,
+        )
 
     indices_file = save_original_indices(
         dataset_name=dataset_name,
@@ -412,7 +425,8 @@ def main(cfg: DictConfig):
         "samples_processed": total_num,
         "sample_size": sample_size,
         "random_seed": random_seed,
-        "sampling_method": "Stratified" if sample_stratified else "Non-stratified",
+        "use_first_n": use_first_n,
+        "sampling_method": "First N" if use_first_n is not None else ("Stratified" if sample_stratified else "Non-stratified"),
         "certification_parameters": {
             "N0": N0,
             "N": N,

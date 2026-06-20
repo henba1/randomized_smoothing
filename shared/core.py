@@ -2,7 +2,6 @@ from math import ceil
 
 import numpy as np
 import torch
-from ada_verona import apply_pytorch_normalization
 from scipy.stats import binomtest, norm
 from statsmodels.stats.proportion import proportion_confint
 
@@ -152,40 +151,11 @@ class Smooth:
             # Check if base_classifier is a DiffusionRobustModel (has classifier attribute)
             # If so, call the underlying classifier directly without diffusion
             if hasattr(self.base_classifier, "classifier"):
-                # This is a DiffusionRobustModel - call classifier directly
+                # This is a DiffusionRobustModel - call classifier directly, skipping
+                # denoising. x is in [0,1]; the same per-model preproc resolved by the
+                # DRM (resize + mean/std) is reused here for consistency.
                 classifier = self.base_classifier.classifier
-                classifier_type = getattr(self.base_classifier, "classifier_type", None)
-                
-                # Preprocess input similar to DiffusionRobustModel.forward but skip denoising
-                # Input x is in [0,1] range, keep it as is for preprocessing
-                
-                # Determine target size based on classifier type
-                if classifier_type == "onnx" or classifier_type == "pytorch":
-                    target_size = (classifier.expected_height, classifier.expected_width)
-                elif classifier_type == "timm":
-                    cfg = getattr(classifier, "default_cfg", {}) or {}
-                    input_size = cfg.get("input_size", (3, 512, 512))
-                    target_size = (input_size[1], input_size[2])
-                else:  # huggingface or default
-                    target_size = (224, 224)
-                
-                # Resize to target size (input is in [0,1] range)
-                imgs = torch.nn.functional.interpolate(
-                    x_batch, target_size, mode="bicubic", antialias=True
-                )
-    
-                if classifier_type == "huggingface":
-                    #https://huggingface.co/aaraki/vit-base-patch16-224-in21k-finetuned-cifar10/blob/main/preprocessor_config.json
-                    imgs = imgs * 2 - 1
-                elif classifier_type == "timm":
-                    #https://huggingface.co/timm/beit_large_patch16_512.in22k_ft_in22k_in1k
-                    imgs = imgs * 2 - 1
-                elif classifier_type == "pytorch":
-                    pytorch_normalization = getattr(
-                        self.base_classifier, "pytorch_normalization", "none"
-                    )
-                    imgs = apply_pytorch_normalization(imgs, pytorch_normalization)
-                
+                imgs = self.base_classifier.preproc.apply(x_batch)
                 out = classifier(imgs)
                 logits = out.logits if hasattr(out, "logits") else out
                 prediction = logits.argmax(1).item()

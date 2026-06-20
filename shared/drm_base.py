@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
-from ada_verona import apply_pytorch_normalization
+from ada_verona import resolve_preproc_spec
 from transformers import AutoModelForImageClassification
 
 from shared.classifiers.onnx_classifier import load_onnx_classifier
@@ -30,8 +30,7 @@ class DiffusionRobustModelBase(nn.Module):
         device: torch.device | None,
         image_size: tuple[int, int] | None,
         pytorch_normalization: str,
-        default_target_size: tuple[int, int],
-        timm_target_size: tuple[int, int] | None = None,
+        preproc_override: dict | None = None,
         verbose: bool = False,
         list_missing_models: bool = False,
     ):
@@ -43,8 +42,6 @@ class DiffusionRobustModelBase(nn.Module):
         if device is None:
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.device = device
-        self.default_target_size = default_target_size
-        self.timm_target_size = timm_target_size
 
         model, diffusion = create_model_and_diffusion(
             **args_to_dict(diffusion_args, model_and_diffusion_defaults().keys())
@@ -71,6 +68,16 @@ class DiffusionRobustModelBase(nn.Module):
         )
         if isinstance(self.classifier, nn.Module):
             self.classifier.requires_grad_(False)
+
+        # Resolve per-model preprocessing (target size + mean/std + interpolation) once.
+        # All classifier types are fed [0,1] images via self.preproc.apply().
+        self.preproc = resolve_preproc_spec(
+            self.classifier,
+            classifier_type,
+            classifier_name,
+            pytorch_normalization=pytorch_normalization,
+            override=preproc_override,
+        )
 
     def _load_classifier(
         self,
@@ -176,16 +183,6 @@ class DiffusionRobustModelBase(nn.Module):
 
         raise ValueError(f"Unknown classifier_type: {classifier_type}")
 
-    def _apply_pytorch_normalization(self, imgs: torch.Tensor) -> torch.Tensor:
-        return apply_pytorch_normalization(imgs, self.pytorch_normalization)
-
-    def _resolve_target_size(self) -> tuple[int, int]:
-        if self.classifier_type in {"onnx", "pytorch"}:
-            return (self.classifier.expected_height, self.classifier.expected_width)
-        if self.classifier_type == "timm" and self.timm_target_size is not None:
-            return self.timm_target_size
-        return self.default_target_size
-
     def forward(
         self,
         x: torch.Tensor,
@@ -197,20 +194,11 @@ class DiffusionRobustModelBase(nn.Module):
     ):
         grad_ctx = torch.enable_grad() if enable_grad else torch.no_grad()
         with grad_ctx:
-            x_in = x * 2 - 1  # output is in [-1,1]
+            x_in = x * 2 - 1  # denoiser operates in [-1,1]
             imgs = self.denoise(x_in, t, enable_grad=enable_grad, noise=noise, generator=generator)
 
-            target_size = self._resolve_target_size()
-            imgs = torch.nn.functional.interpolate(
-                imgs, target_size, mode="bicubic", antialias=True
-            )
-
-            if self.classifier_type in {"onnx", "pytorch"}:
-                imgs = imgs * 0.5 + 0.5  # Convert [-1, 1] to [0, 1]
-                if self.classifier_type == "pytorch":
-                    imgs = self._apply_pytorch_normalization(imgs)
-
-            out = self.classifier(imgs)
+            imgs01 = imgs * 0.5 + 0.5  # back to [0,1]
+            out = self.classifier(self.preproc.apply(imgs01))
             return out.logits if hasattr(out, "logits") else out
 
     def denoise(

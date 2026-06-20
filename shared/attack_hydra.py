@@ -55,6 +55,7 @@ def main(cfg: DictConfig) -> None:
     classifier_name = str(cfg.classifier_name)
     classifier_name_short = classifier_name.split("/")[-1] if classifier_name else "unknown"
     pytorch_normalization = str(cfg.get("pytorch_normalization", "none"))
+    preproc_override = cfg.get("preproc", None)
 
     experiment_type = str(cfg.get("experiment_type", "smoothadv"))
     experiment_tag = cfg.get("experiment_tag", None)
@@ -205,6 +206,7 @@ def main(cfg: DictConfig) -> None:
         device=device,
         image_size=image_size,
         pytorch_normalization=pytorch_normalization,
+        preproc_override=preproc_override,
     )
 
     t = find_t_for_sigma(diffusion=model.diffusion, sigma=sigma, target_multiplier=sigma_target_multiplier)

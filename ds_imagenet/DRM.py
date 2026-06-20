@@ -56,6 +56,7 @@ class DiffusionRobustModel(DiffusionRobustModelBase):
         device: torch.device | None = None,
         image_size=None,
         pytorch_normalization: str = "none",
+        preproc_override: dict | None = None,
     ):
         super().__init__(
             diffusion_args=Args(),
@@ -70,8 +71,7 @@ class DiffusionRobustModel(DiffusionRobustModelBase):
             device=device,
             image_size=image_size,
             pytorch_normalization=pytorch_normalization,
-            default_target_size=(512, 512),
-            timm_target_size=(512, 512),
+            preproc_override=preproc_override,
             verbose=False,
             list_missing_models=False,
         )

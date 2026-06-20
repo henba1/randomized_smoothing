@@ -59,6 +59,7 @@ def main(cfg: DictConfig):
     certify_seed = cfg.get("certify_seed", 0)
     return_details = cfg.get("return_details", False)
     use_first_n = cfg.get("use_first_n", None)
+    preproc_override = cfg.get("preproc", None)
     
     # Debug: Print resolved config values
     print(f"DEBUG: Resolved classifier_type = {repr(classifier_type)} (type: {type(classifier_type)})")
@@ -166,6 +167,7 @@ def main(cfg: DictConfig):
         device=device,
         image_size=image_size,
         pytorch_normalization=pytorch_normalization,
+        preproc_override=preproc_override,
     )
 
     if use_first_n is not None:
